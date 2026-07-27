@@ -1,0 +1,391 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Foyer — Property Operations</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #F1F3F6;
+    --card: #FFFFFF;
+    --line: #E2E6EC;
+    --text: #1F2733;
+    --muted: #67707E;
+    --blue: #2757D6;
+    --blue-dark: #1E44AC;
+    --green-bg: #E5F4EA; --green-tx: #1E7A3C;
+    --amber-bg: #FBF0D7; --amber-tx: #92650A;
+    --red-bg: #FBE7E7;   --red-tx: #B23030;
+    --blue-bg: #E4EBFB;  --blue-tx: #2757D6;
+    --gray-bg: #EBEDF1;  --gray-tx: #5B6472;
+  }
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body {
+    font-family: 'Inter', system-ui, sans-serif; background: var(--bg); color: var(--text);
+    font-size: 14px; line-height: 1.5;
+  }
+  button { font-family: 'Inter', system-ui, sans-serif; cursor: pointer; }
+
+  .app { display: flex; min-height: 100vh; }
+
+  /* ---- Sidebar ---- */
+  .side {
+    width: 224px; background: var(--card); border-right: 1px solid var(--line);
+    padding: 20px 14px; flex-shrink: 0; display: flex; flex-direction: column; gap: 4px;
+  }
+  .logo { display: flex; align-items: center; gap: 10px; padding: 4px 10px 18px; }
+  .logo-mark {
+    width: 34px; height: 34px; background: var(--blue); border-radius: 8px;
+    color: #fff; font-weight: 700; font-size: 17px; display: flex; align-items: center; justify-content: center;
+  }
+  .logo b { font-size: 16px; }
+  .logo span { display: block; font-size: 11px; color: var(--muted); font-weight: 400; }
+  .prop-switch {
+    margin: 0 6px 16px; padding: 9px 10px; border: 1px solid var(--line); border-radius: 8px;
+    font-size: 13px; font-weight: 500; background: #F7F8FA; width: calc(100% - 12px);
+  }
+  .nav-item {
+    display: flex; align-items: center; gap: 11px; padding: 10px 12px; border-radius: 8px;
+    font-size: 13.5px; font-weight: 500; color: var(--muted); background: none; border: none;
+    text-align: left; width: 100%;
+  }
+  .nav-item:hover { background: #F3F5F9; color: var(--text); }
+  .nav-item.on { background: var(--blue); color: #fff; }
+  .nav-item .ic { width: 18px; text-align: center; }
+  .side-foot { margin-top: auto; padding: 12px 10px; border-top: 1px solid var(--line); font-size: 12px; color: var(--muted); }
+
+  /* ---- Main ---- */
+  .main { flex: 1; min-width: 0; }
+  .topbar {
+    background: var(--card); border-bottom: 1px solid var(--line);
+    display: flex; align-items: center; gap: 16px; padding: 12px 24px;
+  }
+  .search {
+    flex: 1; max-width: 380px; display: flex; align-items: center; gap: 8px;
+    background: #F3F5F9; border: 1px solid var(--line); border-radius: 8px; padding: 9px 12px;
+    color: var(--muted); font-size: 13px;
+  }
+  .search input { border: none; background: none; outline: none; font-size: 13px; flex: 1; font-family: inherit; }
+  .top-date { color: var(--muted); font-size: 13px; margin-left: auto; }
+  .btn {
+    background: var(--blue); color: #fff; border: none; border-radius: 8px;
+    font-size: 13.5px; font-weight: 600; padding: 11px 18px; white-space: nowrap;
+  }
+  .btn:hover { background: var(--blue-dark); }
+  .btn.ghost { background: #fff; color: var(--text); border: 1px solid var(--line); font-weight: 500; }
+  .btn.ghost:hover { background: #F3F5F9; }
+  .btn.sm { padding: 7px 12px; font-size: 12.5px; border-radius: 7px; }
+  .user { display: flex; align-items: center; gap: 9px; font-size: 13px; font-weight: 500; }
+  .avatar {
+    width: 32px; height: 32px; border-radius: 50%; background: #E8B96A; color: #6B4A0E;
+    display: flex; align-items: center; justify-content: center; font-size: 12px; font-weight: 700;
+  }
+
+  .content { padding: 24px; }
+  .page-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 18px; }
+  .page-head h1 { font-size: 20px; font-weight: 700; }
+  .page-head p { color: var(--muted); font-size: 13px; margin-top: 2px; }
+
+  .view { display: none; }
+  .view.on { display: block; }
+
+  /* ---- Cards / stats ---- */
+  .stats { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; margin-bottom: 20px; }
+  .stat {
+    background: var(--card); border: 1px solid var(--line); border-radius: 10px; padding: 16px 18px;
+  }
+  .stat .k { font-size: 12px; color: var(--muted); font-weight: 500; margin-bottom: 6px; }
+  .stat .v { font-size: 26px; font-weight: 700; }
+  .stat .sub { font-size: 12px; color: var(--muted); margin-top: 4px; }
+  .stat .up { color: var(--green-tx); font-weight: 600; }
+  .stat .down { color: var(--red-tx); font-weight: 600; }
+  .meter { height: 6px; background: #EBEDF1; border-radius: 4px; margin-top: 10px; overflow: hidden; }
+  .meter i { display: block; height: 100%; background: var(--blue); border-radius: 4px; }
+
+  .grid-2 { display: grid; grid-template-columns: 1.7fr 1fr; gap: 14px; align-items: start; }
+  .card { background: var(--card); border: 1px solid var(--line); border-radius: 10px; }
+  .card-head {
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 14px 18px; border-bottom: 1px solid var(--line);
+  }
+  .card-head h2 { font-size: 14.5px; font-weight: 600; }
+  .card-head a { font-size: 12.5px; color: var(--blue); text-decoration: none; font-weight: 600; cursor: pointer; }
+
+  /* ---- Tables ---- */
+  table { width: 100%; border-collapse: collapse; }
+  th {
+    text-align: left; font-size: 11.5px; text-transform: uppercase; letter-spacing: 0.04em;
+    color: var(--muted); font-weight: 600; padding: 10px 18px; border-bottom: 1px solid var(--line);
+    background: #FAFBFC;
+  }
+  td { padding: 12px 18px; border-bottom: 1px solid #EEF0F4; font-size: 13.5px; vertical-align: middle; }
+  tr:last-child td { border-bottom: none; }
+  tr:hover td { background: #FAFBFD; }
+  .g-name { font-weight: 600; }
+  .g-sub { font-size: 12px; color: var(--muted); }
+  .pill {
+    display: inline-block; font-size: 11.5px; font-weight: 600; padding: 4px 10px; border-radius: 20px;
+  }
+  .p-conf { background: var(--green-bg); color: var(--green-tx); }
+  .p-pend { background: var(--amber-bg); color: var(--amber-tx); }
+  .p-in   { background: var(--blue-bg); color: var(--blue-tx); }
+  .p-out  { background: var(--gray-bg); color: var(--gray-tx); }
+  .p-canc { background: var(--red-bg); color: var(--red-tx); }
+
+  /* ---- Side panels ---- */
+  .panel { margin-bottom: 14px; }
+  .bars { display: flex; align-items: flex-end; gap: 10px; height: 110px; padding: 18px; }
+  .bar { flex: 1; display: flex; flex-direction: column; align-items: center; gap: 6px; height: 100%; justify-content: flex-end; }
+  .bar i { width: 100%; background: #C9D6F4; border-radius: 4px 4px 0 0; display: block; }
+  .bar.today i { background: var(--blue); }
+  .bar span { font-size: 11px; color: var(--muted); }
+  .hk-row { display: flex; justify-content: space-between; padding: 11px 18px; border-bottom: 1px solid #EEF0F4; font-size: 13px; }
+  .hk-row:last-child { border-bottom: none; }
+  .hk-row b { font-weight: 600; }
+  .note { padding: 12px 18px; border-bottom: 1px solid #EEF0F4; font-size: 13px; display: flex; gap: 10px; }
+  .note:last-child { border-bottom: none; }
+  .note .dot { width: 8px; height: 8px; border-radius: 50%; margin-top: 6px; flex-shrink: 0; }
+
+  /* ---- Filters ---- */
+  .filters {
+    display: flex; gap: 10px; align-items: center; background: var(--card);
+    border: 1px solid var(--line); border-radius: 10px; padding: 12px 14px; margin-bottom: 14px; flex-wrap: wrap;
+  }
+  .filters select, .filters input[type=text] {
+    padding: 9px 12px; border: 1px solid var(--line); border-radius: 8px; font-size: 13px;
+    background: #fff; font-family: inherit; color: var(--text);
+  }
+  .filters .grow { flex: 1; min-width: 160px; }
+
+  /* ---- Housekeeping board ---- */
+  .legend { display: flex; gap: 16px; margin-bottom: 14px; font-size: 12.5px; color: var(--muted); flex-wrap: wrap; }
+  .legend i { display: inline-block; width: 10px; height: 10px; border-radius: 3px; margin-right: 6px; }
+  .rooms { display: grid; grid-template-columns: repeat(6, 1fr); gap: 12px; }
+  .room { background: var(--card); border: 1px solid var(--line); border-radius: 10px; padding: 12px; border-top: 4px solid var(--gray-tx); }
+  .room .num { font-size: 16px; font-weight: 700; }
+  .room .type { font-size: 11.5px; color: var(--muted); margin-bottom: 8px; }
+  .room .who { font-size: 12px; color: var(--muted); margin-bottom: 10px; }
+  .room .who b { color: var(--text); font-weight: 600; }
+  .room button { width: 100%; }
+  .r-clean { border-top-color: #2E9E55; }
+  .r-dirty { border-top-color: #D9822B; }
+  .r-prog  { border-top-color: #2757D6; }
+  .r-ooo   { border-top-color: #98A1AE; }
+  .r-insp  { border-top-color: #12857B; }
+  .tag { display: inline-block; font-size: 10.5px; font-weight: 700; letter-spacing: 0.03em; padding: 3px 8px; border-radius: 5px; margin-bottom: 8px; text-transform: uppercase; }
+  .t-clean { background: var(--green-bg); color: var(--green-tx); }
+  .t-dirty { background: #FBEBDA; color: #9A5B12; }
+  .t-prog  { background: var(--blue-bg); color: var(--blue-tx); }
+  .t-ooo   { background: var(--gray-bg); color: var(--gray-tx); }
+  .t-insp  { background: #DCF2F0; color: #0E6B62; }
+
+  .table-foot {
+    display: flex; justify-content: space-between; align-items: center; padding: 12px 18px;
+    color: var(--muted); font-size: 12.5px;
+  }
+  .pager { display: flex; gap: 6px; }
+  .pager button {
+    min-width: 30px; height: 30px; border: 1px solid var(--line); background: #fff;
+    border-radius: 7px; font-size: 12.5px; color: var(--text);
+  }
+  .pager button.on { background: var(--blue); color: #fff; border-color: var(--blue); }
+
+  @media (max-width: 1100px) {
+    .stats { grid-template-columns: 1fr 1fr; }
+    .grid-2 { grid-template-columns: 1fr; }
+    .rooms { grid-template-columns: repeat(3, 1fr); }
+    .side { width: 64px; }
+    .side .logo b, .side .logo span, .side .nav-item .tx, .prop-switch, .side-foot { display: none; }
+  }
+</style>
+</head>
+<body>
+
+<div class="app">
+  <!-- Sidebar -->
+  <aside class="side">
+    <div class="logo">
+      <div class="logo-mark">F</div>
+      <div><b>Foyer</b><span>Property Ops</span></div>
+    </div>
+    <select class="prop-switch">
+      <option>All properties (3)</option>
+      <option>Cedar House</option>
+      <option>The Anchor</option>
+      <option>Garden Wing</option>
+    </select>
+    <button class="nav-item on" data-view="dash"><span class="ic">▦</span><span class="tx">Dashboard</span></button>
+    <button class="nav-item" data-view="res"><span class="ic">▤</span><span class="tx">Reservations</span></button>
+    <button class="nav-item" data-view="hk"><span class="ic">✦</span><span class="tx">Housekeeping</span></button>
+    <button class="nav-item"><span class="ic">☺</span><span class="tx">Guests</span></button>
+    <button class="nav-item"><span class="ic">▥</span><span class="tx">Reports</span></button>
+    <button class="nav-item"><span class="ic">⚙</span><span class="tx">Settings</span></button>
+    <div class="side-foot">Foyer v2.4 · Internal tool<br>Signed in as Front Desk</div>
+  </aside>
+
+  <!-- Main -->
+  <div class="main">
+    <div class="topbar">
+      <div class="search">⌕ <input placeholder="Search guests, bookings, rooms… ( / )"></div>
+      <span class="top-date">Mon, 27 Jul 2026 · 14:32</span>
+      <button class="btn" onclick="alert('New reservation form would open here (demo).')">+ New reservation</button>
+      <div class="user"><div class="avatar">AK</div> Asha K.</div>
+    </div>
+
+    <div class="content">
+
+      <!-- ═══════ DASHBOARD ═══════ -->
+      <div class="view on" id="v-dash">
+        <div class="page-head">
+          <div><h1>Good afternoon, Asha</h1><p>Here's how the properties look today.</p></div>
+          <button class="btn ghost">Download day sheet</button>
+        </div>
+
+        <div class="stats">
+          <div class="stat"><div class="k">Occupancy today</div><div class="v">84%</div>
+            <div class="meter"><i style="width:84%"></i></div>
+            <div class="sub"><span class="up">▲ 6%</span> vs last Monday</div></div>
+          <div class="stat"><div class="k">Arrivals today</div><div class="v">14</div><div class="sub">3 checked in · 11 expected</div></div>
+          <div class="stat"><div class="k">Departures today</div><div class="v">9</div><div class="sub">6 checked out · 1 late checkout</div></div>
+          <div class="stat"><div class="k">Avg. daily rate</div><div class="v">€148</div><div class="sub"><span class="up">▲ €11</span> vs last week</div></div>
+        </div>
+
+        <div class="grid-2">
+          <div class="card">
+            <div class="card-head"><h2>Today's arrivals</h2><a onclick="go('res')">All reservations →</a></div>
+            <table>
+              <thead><tr><th>Guest</th><th>Room</th><th>Nights</th><th>Status</th><th></th></tr></thead>
+              <tbody>
+                <tr><td><div class="g-name">Nora Bergmann</div><div class="g-sub">2 adults · VIP</div></td><td>Cedar House · 204</td><td>3</td><td><span class="pill p-in">Checked in</span></td><td></td></tr>
+                <tr><td><div class="g-name">Rahul & Devika Nair</div><div class="g-sub">2 adults, 1 child</div></td><td>Garden Wing · 12</td><td>4</td><td><span class="pill p-conf">Confirmed</span></td><td><button class="btn sm">Check in</button></td></tr>
+                <tr><td><div class="g-name">Tom Whelan</div><div class="g-sub">1 adult · corporate</div></td><td>The Anchor · 31</td><td>2</td><td><span class="pill p-conf">Confirmed</span></td><td><button class="btn sm">Check in</button></td></tr>
+                <tr><td><div class="g-name">Amélie Fournier</div><div class="g-sub">2 adults · anniversary</div></td><td>Cedar House · 210</td><td>2</td><td><span class="pill p-pend">Pending payment</span></td><td><button class="btn sm ghost">Review</button></td></tr>
+                <tr><td><div class="g-name">Daniel Okafor</div><div class="g-sub">1 adult</div></td><td>The Anchor · 07</td><td>5</td><td><span class="pill p-conf">Confirmed</span></td><td><button class="btn sm">Check in</button></td></tr>
+              </tbody>
+            </table>
+          </div>
+
+          <div>
+            <div class="card panel">
+              <div class="card-head"><h2>Occupancy this week</h2></div>
+              <div class="bars">
+                <div class="bar"><i style="height:62%"></i><span>Fri</span></div>
+                <div class="bar"><i style="height:78%"></i><span>Sat</span></div>
+                <div class="bar"><i style="height:71%"></i><span>Sun</span></div>
+                <div class="bar today"><i style="height:84%"></i><span>Mon</span></div>
+                <div class="bar"><i style="height:66%"></i><span>Tue</span></div>
+                <div class="bar"><i style="height:59%"></i><span>Wed</span></div>
+                <div class="bar"><i style="height:74%"></i><span>Thu</span></div>
+              </div>
+            </div>
+            <div class="card panel">
+              <div class="card-head"><h2>Housekeeping</h2><a onclick="go('hk')">Open board →</a></div>
+              <div class="hk-row"><span>Ready for check-in</span><b>21 rooms</b></div>
+              <div class="hk-row"><span>In progress</span><b>5 rooms</b></div>
+              <div class="hk-row"><span>Awaiting cleaning</span><b>8 rooms</b></div>
+              <div class="hk-row"><span>Out of order</span><b>2 rooms</b></div>
+            </div>
+            <div class="card panel">
+              <div class="card-head"><h2>Needs attention</h2></div>
+              <div class="note"><span class="dot" style="background:#D9822B"></span><span>Room 118 — late checkout approved until 14:00, housekeeping queued.</span></div>
+              <div class="note"><span class="dot" style="background:#B23030"></span><span>The Anchor boiler service — rooms 30–33 out of order Wed.</span></div>
+              <div class="note"><span class="dot" style="background:#2757D6"></span><span>VIP arrival: N. Bergmann — sparkling water & handwritten note in 204.</span></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ═══════ RESERVATIONS ═══════ -->
+      <div class="view" id="v-res">
+        <div class="page-head">
+          <div><h1>Reservations</h1><p>128 upcoming · 27 Jul – 31 Aug 2026</p></div>
+          <button class="btn">+ New reservation</button>
+        </div>
+
+        <div class="filters">
+          <input type="text" class="grow" placeholder="Search by guest or booking ref…">
+          <select><option>All properties</option><option>Cedar House</option><option>The Anchor</option><option>Garden Wing</option></select>
+          <select><option>All statuses</option><option>Confirmed</option><option>Pending</option><option>Checked in</option><option>Cancelled</option></select>
+          <select><option>Next 30 days</option><option>This week</option><option>Custom range…</option></select>
+          <button class="btn ghost">Export CSV</button>
+        </div>
+
+        <div class="card">
+          <table>
+            <thead><tr><th>Ref</th><th>Guest</th><th>Room</th><th>Check-in</th><th>Check-out</th><th>Nights</th><th>Total</th><th>Status</th></tr></thead>
+            <tbody>
+              <tr><td>FY-8241</td><td><div class="g-name">Nora Bergmann</div></td><td>Cedar House · 204</td><td>27 Jul</td><td>30 Jul</td><td>3</td><td>€486</td><td><span class="pill p-in">Checked in</span></td></tr>
+              <tr><td>FY-8237</td><td><div class="g-name">Rahul & Devika Nair</div></td><td>Garden Wing · 12</td><td>27 Jul</td><td>31 Jul</td><td>4</td><td>€612</td><td><span class="pill p-conf">Confirmed</span></td></tr>
+              <tr><td>FY-8232</td><td><div class="g-name">Tom Whelan</div></td><td>The Anchor · 31</td><td>27 Jul</td><td>29 Jul</td><td>2</td><td>€238</td><td><span class="pill p-conf">Confirmed</span></td></tr>
+              <tr><td>FY-8228</td><td><div class="g-name">Amélie Fournier</div></td><td>Cedar House · 210</td><td>27 Jul</td><td>29 Jul</td><td>2</td><td>€356</td><td><span class="pill p-pend">Pending payment</span></td></tr>
+              <tr><td>FY-8226</td><td><div class="g-name">Daniel Okafor</div></td><td>The Anchor · 07</td><td>27 Jul</td><td>1 Aug</td><td>5</td><td>€595</td><td><span class="pill p-conf">Confirmed</span></td></tr>
+              <tr><td>FY-8219</td><td><div class="g-name">Sofia Lindqvist</div></td><td>Garden Wing · 04</td><td>28 Jul</td><td>30 Jul</td><td>2</td><td>€284</td><td><span class="pill p-conf">Confirmed</span></td></tr>
+              <tr><td>FY-8217</td><td><div class="g-name">James & Priya Holt</div></td><td>Cedar House · 118</td><td>28 Jul</td><td>2 Aug</td><td>5</td><td>€910</td><td><span class="pill p-conf">Confirmed</span></td></tr>
+              <tr><td>FY-8211</td><td><div class="g-name">Marco Bellini</div></td><td>The Anchor · 22</td><td>29 Jul</td><td>30 Jul</td><td>1</td><td>€119</td><td><span class="pill p-canc">Cancelled</span></td></tr>
+              <tr><td>FY-8204</td><td><div class="g-name">Hana Yoshida</div></td><td>Garden Wing · 09</td><td>30 Jul</td><td>3 Aug</td><td>4</td><td>€568</td><td><span class="pill p-conf">Confirmed</span></td></tr>
+              <tr><td>FY-8199</td><td><div class="g-name">Peter Alderton</div></td><td>Cedar House · 201</td><td>26 Jul</td><td>27 Jul</td><td>1</td><td>€162</td><td><span class="pill p-out">Checked out</span></td></tr>
+            </tbody>
+          </table>
+          <div class="table-foot">
+            <span>Showing 1–10 of 128 reservations</span>
+            <div class="pager"><button>‹</button><button class="on">1</button><button>2</button><button>3</button><button>…</button><button>13</button><button>›</button></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ═══════ HOUSEKEEPING ═══════ -->
+      <div class="view" id="v-hk">
+        <div class="page-head">
+          <div><h1>Housekeeping board</h1><p>Cedar House · Monday 27 Jul · 36 rooms</p></div>
+          <button class="btn ghost">Print run sheet</button>
+        </div>
+
+        <div class="legend">
+          <span><i style="background:#2E9E55"></i>Clean</span>
+          <span><i style="background:#12857B"></i>Inspected</span>
+          <span><i style="background:#2757D6"></i>In progress</span>
+          <span><i style="background:#D9822B"></i>Dirty</span>
+          <span><i style="background:#98A1AE"></i>Out of order</span>
+        </div>
+
+        <div class="rooms">
+          <div class="room r-insp"><div class="num">101</div><div class="type">Double · garden</div><span class="tag t-insp">Inspected</span><div class="who">Arrival 15:00 · <b>N. Osei</b></div><button class="btn sm ghost">Details</button></div>
+          <div class="room r-clean"><div class="num">102</div><div class="type">Twin</div><span class="tag t-clean">Clean</span><div class="who">Cleaned by <b>Marta</b> 11:40</div><button class="btn sm ghost">Inspect</button></div>
+          <div class="room r-dirty"><div class="num">103</div><div class="type">Double</div><span class="tag t-dirty">Dirty</span><div class="who">Checkout 10:05 · queued</div><button class="btn sm">Start clean</button></div>
+          <div class="room r-prog"><div class="num">104</div><div class="type">Suite · terrace</div><span class="tag t-prog">In progress</span><div class="who"><b>Jonel</b> · started 13:55</div><button class="btn sm ghost">Details</button></div>
+          <div class="room r-clean"><div class="num">105</div><div class="type">Double</div><span class="tag t-clean">Clean</span><div class="who">Cleaned by <b>Marta</b> 12:15</div><button class="btn sm ghost">Inspect</button></div>
+          <div class="room r-dirty"><div class="num">106</div><div class="type">Twin</div><span class="tag t-dirty">Dirty</span><div class="who">Checkout 09:40 · queued</div><button class="btn sm">Start clean</button></div>
+          <div class="room r-clean"><div class="num">107</div><div class="type">Double</div><span class="tag t-clean">Clean</span><div class="who">Stayover · refreshed</div><button class="btn sm ghost">Inspect</button></div>
+          <div class="room r-prog"><div class="num">108</div><div class="type">Double</div><span class="tag t-prog">In progress</span><div class="who"><b>Ivana</b> · started 14:10</div><button class="btn sm ghost">Details</button></div>
+          <div class="room r-insp"><div class="num">115</div><div class="type">Suite</div><span class="tag t-insp">Inspected</span><div class="who">Arrival 16:00 · <b>A. Fournier</b></div><button class="btn sm ghost">Details</button></div>
+          <div class="room r-dirty"><div class="num">118</div><div class="type">Double · corner</div><span class="tag t-dirty">Dirty</span><div class="who">Late checkout 14:00</div><button class="btn sm">Start clean</button></div>
+          <div class="room r-ooo"><div class="num">120</div><div class="type">Twin</div><span class="tag t-ooo">Out of order</span><div class="who">Radiator valve · ETA Wed</div><button class="btn sm ghost">Details</button></div>
+          <div class="room r-clean"><div class="num">201</div><div class="type">Double</div><span class="tag t-clean">Clean</span><div class="who">Cleaned by <b>Ivana</b> 12:50</div><button class="btn sm ghost">Inspect</button></div>
+          <div class="room r-insp"><div class="num">204</div><div class="type">Suite · VIP</div><span class="tag t-insp">Inspected</span><div class="who">Occupied · <b>N. Bergmann</b></div><button class="btn sm ghost">Details</button></div>
+          <div class="room r-clean"><div class="num">205</div><div class="type">Double</div><span class="tag t-clean">Clean</span><div class="who">Cleaned by <b>Jonel</b> 13:20</div><button class="btn sm ghost">Inspect</button></div>
+          <div class="room r-dirty"><div class="num">207</div><div class="type">Twin</div><span class="tag t-dirty">Dirty</span><div class="who">Checkout 10:55 · queued</div><button class="btn sm">Start clean</button></div>
+          <div class="room r-clean"><div class="num">208</div><div class="type">Double</div><span class="tag t-clean">Clean</span><div class="who">Stayover · refreshed</div><button class="btn sm ghost">Inspect</button></div>
+          <div class="room r-insp"><div class="num">210</div><div class="type">Double · garden</div><span class="tag t-insp">Inspected</span><div class="who">Arrival 15:30 · <b>Nair family</b></div><button class="btn sm ghost">Details</button></div>
+          <div class="room r-ooo"><div class="num">212</div><div class="type">Suite</div><span class="tag t-ooo">Out of order</span><div class="who">Repaint · ETA Fri</div><button class="btn sm ghost">Details</button></div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</div>
+
+<script>
+  function go(v) {
+    document.querySelectorAll('.view').forEach(x => x.classList.remove('on'));
+    document.getElementById('v-' + v).classList.add('on');
+    document.querySelectorAll('.nav-item[data-view]').forEach(b => b.classList.toggle('on', b.dataset.view === v));
+    window.scrollTo(0, 0);
+  }
+  document.querySelectorAll('.nav-item[data-view]').forEach(b => b.addEventListener('click', () => go(b.dataset.view)));
+</script>
+
+</body>
+</html>
